@@ -1,4 +1,4 @@
-name: Auto dealer APP CI using github Actions
+name: Auto dealer APP CI using github Actions backend
 on:
  push:
    branches:
