@@ -1,0 +1,50 @@
+name: Auto dealer APP CI using github Actions
+on:
+ push:
+   branches:
+     - main
+ pull_request:
+  branches:
+     - main
+jobs:
+  build:
+     name: Build Auto dealer App
+     runs-on: ubuntu-latest
+     defaults:
+       run:
+         working-directory: frontend
+    
+     steps:
+        - name: Checkout Repository
+          uses: actions/checkout@v4
+   
+        - name: Setup node.js
+          uses: actions/setup-node@v4
+          with:
+              node-version: '22'
+              cache-dependency-path: frontend/package-lock.json
+              cache: 'npm'
+
+        - name: install Dependencies
+          run: npm ci
+
+        - name: Build Application
+          run: npm run build 
+  
+        - name: Setup docker Buildx
+          uses: docker/setup-buildx-action@v3
+
+        - name: Login to Docker hub
+          if: github.event_name == 'push'
+          uses: docker/login-action@v3
+          with:
+              username: ${{ secrets.DOCKERHUB_USERNAME }}
+              password: ${{ secrets.DOCKERHUB_TOKEN }}
+        
+        - name: Build and Push Docker Image
+          if: github.event_name == 'push'
+          uses: docker/build-push-action@v6
+          with:
+              context: ./frontend
+              push: true
+              tags: ${{ secrets.DOCKERHUB_USERNAME }}/auto-dealer-frontend:v1
